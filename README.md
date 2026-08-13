@@ -1,5 +1,46 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Database schema (Nhost / Hasura / PostgreSQL)
+
+Source of truth lives in `nhost/migrations/default/1786534226757_init_schema/`:
+
+- `up.sql` — creates 6 enum types, 7 tables (`organizations`, `org_members`,
+  `workflows`, `workflow_steps`, `workflow_triggers`, `workflow_runs`,
+  `step_runs`), foreign keys to `auth.users`, uniqueness constraints
+  (`org_members(org_id, user_id)`, `workflow_steps(workflow_id, position)`,
+  `step_runs(workflow_run_id, workflow_step_id)`), non-negative quota checks,
+  indexes, and the view `organization_current_month_usage`.
+- `down.sql` — drops everything created by `up.sql`.
+
+Hasura metadata (tracked tables/view + relationships, **no permissions yet**)
+is declared in `scripts/schema-metadata.json` and applied additively through
+the Hasura Metadata API — auth/storage metadata is never replaced and the
+script never executes SQL against the database.
+
+### Applying the Hasura metadata
+
+The apply script talks to the Nhost cloud project directly (no Docker, no CLI):
+
+```powershell
+$env:NHOST_ADMIN_SECRET = "<admin secret from the Nhost dashboard>"   # never committed
+node scripts/apply-schema.mjs
+node scripts/apply-schema.mjs --verify-only   # re-check without applying
+```
+
+The script tracks the 7 tables + the usage view, creates all relationships
+from the manifest, then verifies the GraphQL schema via admin introspection.
+Database DDL is NOT part of this script — the schema is applied through the
+Nhost SQL Editor / migration pipeline (`nhost/migrations/.../up.sql`).
+
+### Usage aggregation (view)
+
+`organization_current_month_usage` counts, per organization, workflow
+**runs started in the current calendar month (UTC)** as `runs_started`
+(this maps to `usage_calls_used` semantics: one run = one call), plus
+`runs_completed`, `runs_failed`, and `avg_duration_seconds`
+(average `completed_at - started_at`). Organizations with no runs this
+month still appear with zero counts. Quota enforcement is not implemented yet.
+
 ## Getting Started
 
 First, run the development server:

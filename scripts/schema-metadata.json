@@ -1,0 +1,135 @@
+{
+  "description": "Hasura metadata for the AI Agent Workflow Builder schema. Applied additively via the metadata API (track tables/view + relationships). NO permission rules are defined yet (Task 5).",
+  "tables": [
+    "organizations",
+    "org_members",
+    "workflows",
+    "workflow_steps",
+    "workflow_triggers",
+    "workflow_runs",
+    "step_runs"
+  ],
+  "view": "organization_current_month_usage",
+  "relationships": [
+    {
+      "source": "org_members",
+      "type": "object",
+      "name": "organization",
+      "using": { "column": "org_id" }
+    },
+    {
+      "source": "org_members",
+      "type": "object",
+      "name": "user",
+      "using": { "column": "user_id" }
+    },
+    {
+      "source": "workflows",
+      "type": "object",
+      "name": "organization",
+      "using": { "column": "org_id" }
+    },
+    {
+      "source": "workflows",
+      "type": "object",
+      "name": "creator",
+      "using": { "column": "created_by" }
+    },
+    {
+      "source": "workflows",
+      "type": "array",
+      "name": "steps",
+      "using": { "column": "workflow_id", "remote_table": "workflow_steps" }
+    },
+    {
+      "source": "workflows",
+      "type": "array",
+      "name": "triggers",
+      "using": { "column": "workflow_id", "remote_table": "workflow_triggers" }
+    },
+    {
+      "source": "workflows",
+      "type": "array",
+      "name": "runs",
+      "using": { "column": "workflow_id", "remote_table": "workflow_runs" }
+    },
+    {
+      "source": "workflow_steps",
+      "type": "object",
+      "name": "workflow",
+      "using": { "column": "workflow_id" }
+    },
+    {
+      "source": "workflow_steps",
+      "type": "array",
+      "name": "step_runs",
+      "using": { "column": "workflow_step_id", "remote_table": "step_runs" }
+    },
+    {
+      "source": "workflow_triggers",
+      "type": "object",
+      "name": "workflow",
+      "using": { "column": "workflow_id" }
+    },
+    {
+      "source": "workflow_runs",
+      "type": "object",
+      "name": "workflow",
+      "using": { "column": "workflow_id" }
+    },
+    {
+      "source": "workflow_runs",
+      "type": "array",
+      "name": "step_runs",
+      "using": { "column": "workflow_run_id", "remote_table": "step_runs" }
+    },
+    {
+      "source": "step_runs",
+      "type": "object",
+      "name": "workflow_run",
+      "using": { "column": "workflow_run_id" }
+    },
+    {
+      "source": "step_runs",
+      "type": "object",
+      "name": "workflow_step",
+      "using": { "column": "workflow_step_id" }
+    },
+    {
+      "source": "step_runs",
+      "type": "object",
+      "name": "approved_by_user",
+      "using": { "column": "approved_by" }
+    },
+    {
+      "source": "organizations",
+      "type": "array",
+      "name": "org_members",
+      "using": { "column": "org_id", "remote_table": "org_members" }
+    },
+    {
+      "source": "organizations",
+      "type": "array",
+      "name": "workflows",
+      "using": { "column": "org_id", "remote_table": "workflows" }
+    },
+    {
+      "source": "auth.users",
+      "type": "array",
+      "name": "org_members",
+      "using": { "column": "user_id", "remote_table": "org_members" }
+    },
+    {
+      "source": "auth.users",
+      "type": "array",
+      "name": "created_workflows",
+      "using": { "column": "created_by", "remote_table": "workflows" }
+    },
+    {
+      "source": "auth.users",
+      "type": "array",
+      "name": "approved_step_runs",
+      "using": { "column": "approved_by", "remote_table": "step_runs" }
+    }
+  ]
+}

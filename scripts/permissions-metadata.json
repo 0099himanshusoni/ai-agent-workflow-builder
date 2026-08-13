@@ -1,0 +1,364 @@
+{
+  "description": "Hasura permission/security layer for organization-based multi-tenancy. Applied additively via the Metadata API (pg_create_*_permission). NO permission rules for auth.users (Nhost-managed). NO PostgreSQL/schema changes. The usage view requires a view -> organizations metadata relationship (added here, not in SQL).",
+  "viewRelationships": [
+    {
+      "view": "organization_current_month_usage",
+      "name": "organization",
+      "using": { "column": "org_id", "remote_table": "organizations" }
+    }
+  ],
+  "permissions": [
+    {
+      "table": "organizations",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["name", "usage_calls_allowed"],
+        "check": {},
+        "set": {}
+      },
+      "update": {
+        "columns": ["name", "usage_calls_allowed"],
+        "filter": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } },
+        "check": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } }
+      }
+    },
+    {
+      "table": "org_members",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "org_members",
+      "role": "editor",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "org_members",
+      "role": "viewer",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "workflows",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["org_id", "name", "description", "status"],
+        "check": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "set": { "created_by": "X-Hasura-User-Id" }
+      },
+      "update": {
+        "columns": ["name", "description", "status"],
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "check": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } }
+      }
+    },
+    {
+      "table": "workflows",
+      "role": "editor",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["org_id", "name", "description", "status"],
+        "check": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "set": { "created_by": "X-Hasura-User-Id" }
+      },
+      "update": {
+        "columns": ["name", "description", "status"],
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "check": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } }
+      }
+    },
+    {
+      "table": "workflows",
+      "role": "viewer",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "workflow_steps",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_id", "name", "type", "position", "config"],
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["name", "type", "position", "config"],
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } }
+      }
+    },
+    {
+      "table": "workflow_steps",
+      "role": "editor",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_id", "name", "type", "position", "config"],
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["name", "type", "position", "config"],
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } }
+      }
+    },
+    {
+      "table": "workflow_steps",
+      "role": "viewer",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "workflow_triggers",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_id", "type", "config", "enabled"],
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["type", "config", "enabled"],
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } }
+      }
+    },
+    {
+      "table": "workflow_triggers",
+      "role": "editor",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_id", "type", "config", "enabled"],
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["type", "config", "enabled"],
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } }
+      }
+    },
+    {
+      "table": "workflow_triggers",
+      "role": "viewer",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "workflow_runs",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_id", "status", "started_at", "completed_at", "paused_at", "error"],
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["status", "started_at", "completed_at", "paused_at", "error"],
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } }
+      }
+    },
+    {
+      "table": "workflow_runs",
+      "role": "editor",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_id", "status", "started_at", "completed_at", "paused_at", "error"],
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["status", "started_at", "completed_at", "paused_at", "error"],
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "check": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } }
+      }
+    },
+    {
+      "table": "workflow_runs",
+      "role": "viewer",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "step_runs",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_run_id", "workflow_step_id", "status", "input", "output", "error", "attempt_count", "started_at", "completed_at"],
+        "check": { "workflow_run": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["status", "input", "output", "error", "attempt_count", "approved_by", "approved_at", "started_at", "completed_at"],
+        "filter": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "check": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } }
+      }
+    },
+    {
+      "table": "step_runs",
+      "role": "editor",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "allow_aggregations": true
+      },
+      "insert": {
+        "columns": ["workflow_run_id", "workflow_step_id", "status", "input", "output", "error", "attempt_count", "started_at", "completed_at"],
+        "check": { "workflow_run": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "set": {}
+      },
+      "update": {
+        "columns": ["status", "input", "output", "error", "attempt_count", "approved_by", "approved_at", "started_at", "completed_at"],
+        "filter": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "check": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "set": {}
+      },
+      "delete": {
+        "filter": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } }
+      }
+    },
+    {
+      "table": "step_runs",
+      "role": "viewer",
+      "select": {
+        "columns": "*",
+        "filter": { "workflow_step": { "workflow": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "organization_current_month_usage",
+      "role": "owner",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "organization_current_month_usage",
+      "role": "editor",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      }
+    },
+    {
+      "table": "organization_current_month_usage",
+      "role": "viewer",
+      "select": {
+        "columns": "*",
+        "filter": { "organization": { "org_members": { "user_id": { "_eq": "X-Hasura-User-Id" } } } },
+        "allow_aggregations": true
+      }
+    }
+  ]
+}
